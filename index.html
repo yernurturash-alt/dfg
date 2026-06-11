@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CareerTest — Глубокий профессиональный выбор</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          primary: { DEFAULT: '#1d4ed8', glow: '#3b82f6', fg: '#ffffff' },
+          accent: '#e0e7ff',
+          muted: '#64748b',
+          card: '#ffffff',
+          bg: '#f8fafc',
+        },
+        fontFamily: { sans: ['Inter', 'sans-serif'] },
+        boxShadow: {
+          soft: '0 4px 20px -4px rgba(29,78,216,0.15)',
+          glow: '0 10px 30px -8px rgba(29,78,216,0.4)',
+        },
+      },
+    },
+  };
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #0f172a; }
+</style>
+</head>
+<body class="min-h-screen pt-16 flex flex-col justify-between">
+
+<div>
+  <div id="alertContainer"></div>
+
+  <header class="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-white/80 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="#" class="text-xl font-bold tracking-tight"><span class="text-primary">Career</span>Test</a>
+      <nav class="hidden md:flex items-center gap-8">
+        <a href="#about" class="text-sm font-medium text-muted hover:text-primary transition-colors">About</a>
+        <a href="#features" class="text-sm font-medium text-muted hover:text-primary transition-colors">Features</a>
+        <a href="#test" class="text-sm font-medium text-muted hover:text-primary transition-colors">Test</a>
+        <a href="#profile" id="navProfileLink" class="text-sm font-medium text-primary font-semibold transition-colors hidden">Личный Кабинет</a>
+      </nav>
+      
+      <div id="authHeaderArea">
+        <button id="loginBtn" class="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-md text-sm font-medium shadow-soft transition-colors">Login</button>
+      </div>
+    </div>
+  </header>
+
+  <section id="about" class="pt-20 pb-20 px-6">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent text-primary text-xs font-semibold mb-6">
+          <span class="w-2 h-2 rounded-full bg-primary"></span> Масштабное обновление
+        </div>
+        <h1 class="text-4xl md:text-6xl font-bold leading-tight tracking-tight">
+          Найди себя: от <span class="text-primary">IT до Инженерии</span> и Искусства
+        </h1>
+        <p class="mt-6 text-lg text-muted max-w-lg">
+          Мы добавили новые направления! Теперь тест определяет склонность к строительной инженерии, классической архитектуре, музыке, кино и изобразительному искусству. В каждом вопросе — 7 глубоких альтернатив.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-4">
+          <button id="startTestBtn" class="h-14 px-8 text-base bg-primary text-white rounded-md font-medium shadow-glow hover:bg-primary/90 transition">
+            Пройти расширенный тест (20 вопросов)
+          </button>
+        </div>
+        <p id="testStatus" class="mt-4 text-sm text-primary font-medium hidden">Скроллим к тесту...</p>
+      </div>
+      <div class="relative">
+        <div class="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-3xl blur-3xl"></div>
+        <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=800" alt="Инженерия и творчество" class="relative w-full max-w-lg mx-auto rounded-3xl shadow-soft" />
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="py-20 px-6 bg-slate-100/60">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-14">
+        <h2 class="text-3xl md:text-4xl font-bold">12 Профессиональных Векторов</h2>
+        <p class="mt-3 text-muted max-w-xl mx-auto">Система анализирует ваши ответы по сложной кросс-матрице, выявляя скрытые таланты в инженерии, дизайне, науке или медиа.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6" id="featuresGrid"></div>
+    </div>
+  </section>
+
+  <section id="test" class="py-20 px-6 bg-white border-b border-slate-100">
+    <div class="max-w-3xl mx-auto">
+      
+      <div id="testContainer" class="hidden">
+        <div class="mb-8">
+          <div class="flex justify-between text-xs font-semibold text-muted mb-2 uppercase tracking-widest">
+            <span id="progressText">Вопрос 1 из 20</span>
+            <span id="progressPercent">5%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-primary transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div id="questionBox" class="bg-slate-50 border border-slate-200 rounded-3xl p-8 shadow-sm space-y-3"></div>
+      </div>
+
+      <div id="testStartPlaceholder" class="text-center py-10">
+        <h2 class="text-3xl font-bold mb-4">Готовы к честному анализу личности?</h2>
+        <p class="text-muted mb-8">Запустите тест кнопкой выше. Отвечайте максимально искренне.</p>
+        <div class="inline-block p-10 border border-dashed border-slate-300 rounded-2xl bg-slate-50">
+          <span class="text-5xl">📐🏗️🎨</span>
+        </div>
+      </div>
+
+      <div id="resultScreen" class="hidden text-center py-10">
+        <div class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl">✓</div>
+        <h2 class="text-3xl font-bold mb-2">Ваша идеальная профессия!</h2>
+        <p id="resultCategory" class="text-primary font-bold text-2xl mb-4">Обработка...</p>
+        <p id="resultDescription" class="text-muted mb-6 max-w-lg mx-auto">...</p>
+        
+        <p id="saveStatus" class="text-sm mb-6 font-medium text-amber-600">
+          ⚠️ Войдите в аккаунт, чтобы зафиксировать результат в истории.
+        </p>
+        
+        <button onclick="restartTest()" class="px-6 py-3 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition font-medium">Пройти заново</button>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="profile" class="py-20 px-6 bg-slate-50 border-b border-slate-200 hidden">
+    <div class="max-w-4xl mx-auto">
+      <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-200/80">
+        <div class="border-b border-slate-100 pb-6 mb-6">
+          <h2 class="text-2xl font-bold">Личный кабинет</h2>
+          <p class="text-sm text-muted mt-1">Аккаунт: <span id="profileEmail" class="font-semibold text-slate-700"></span></p>
+        </div>
+        
+        <h3 class="text-lg font-semibold mb-4 text-slate-800">Ваша история профессий:</h3>
+        <div id="historyContainer"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer class="bg-white/80 backdrop-blur-md border-t border-slate-200 py-12 px-6 transition-all mt-auto">
+  <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex items-center gap-2">
+      <span class="text-lg font-bold tracking-tight text-slate-900"><span class="text-primary">Career</span>Test</span>
+      <span class="text-xs text-muted pl-2 border-l border-slate-200">AI-Powered Guidance</span>
+    </div>
+    <p class="text-xs text-muted md:order-none order-last">
+      &copy; <span id="year"></span> CareerTest Inc. Все права защищены. 
+    </p>
+    <div class="flex gap-6 text-xs text-muted">
+      <a href="#" class="hover:text-primary transition-colors">Privacy Policy</a>
+      <a href="#" class="hover:text-primary transition-colors">Terms of Service</a>
+      <a href="#" class="hover:text-primary transition-colors">Support</a>
+    </div>
+  </div>
+</footer>
+
+<div id="loginModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 relative">
+    <button id="closeModal" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 text-2xl font-bold">×</button>
+    <div id="modalTypeTitle"><h3 class="text-xl font-semibold">Войти</h3></div>
+    <form id="authForm" class="space-y-4 pt-4">
+      <input type="hidden" id="formAction" value="login">
+      <div>
+        <label class="block text-sm font-medium mb-1">Email</label>
+        <input type="email" id="authEmail" required placeholder="you@example.com" class="w-full h-10 px-3 border border-slate-300 rounded-md" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Пароль</label>
+        <input type="password" id="authPassword" required placeholder="••••••••" class="w-full h-10 px-3 border border-slate-300 rounded-md" />
+      </div>
+      <button type="submit" id="submitBtn" class="w-full h-11 bg-primary text-white rounded-md font-medium hover:bg-primary/90 transition">Войти</button>
+      <p class="text-center text-xs text-muted" id="switchAuthBox">
+        Нет аккаунта? <a href="#" id="switchToRegister" class="text-primary font-medium">Зарегистрироваться</a>
+      </p>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  if(!localStorage.getItem('users')) { localStorage.setItem('users', JSON.stringify({})); }
+  if(!localStorage.getItem('results')) { localStorage.setItem('results', JSON.stringify([])); }
+
+  let currentUser = JSON.parse(sessionStorage.getItem('currentUser')) || null;
+
+  function showAlert(message, type = 'success') {
+    const container = document.getElementById('alertContainer');
+    const bgClass = type === 'success' ? 'bg-green-100 border-green-400 text-green-700' : 'bg-red-100 border-red-400 text-red-700';
+    const alertEl = document.createElement('div');
+    alertEl.className = `fixed top-20 right-5 z-50 border ${bgClass} px-4 py-3 rounded-xl shadow-md transition-opacity duration-300`;
+    alertEl.textContent = message;
+    container.appendChild(alertEl);
+    setTimeout(() => {
+      alertEl.style.opacity = '0';
+      setTimeout(() => alertEl.remove(), 300);
+    }, 4000);
+  }
+
+  function updateAuthUI() {
+    const authHeaderArea = document.getElementById('authHeaderArea');
+    const navProfileLink = document.getElementById('navProfileLink');
+    const profileSection = document.getElementById('profile');
+    const saveStatus = document.getElementById('saveStatus');
+
+    if (currentUser) {
+      authHeaderArea.innerHTML = `
+        <span class="text-sm text-muted mr-4 hidden sm:inline">${currentUser}</span>
+        <button onclick="logoutUser()" class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2 rounded-md text-sm font-medium transition-colors">Выйти</button>
+      `;
+      navProfileLink.classList.remove('hidden');
+      profileSection.classList.remove('hidden');
+      document.getElementById('profileEmail').textContent = currentUser;
+      if(saveStatus) {
+        saveStatus.className = "text-sm mb-6 font-medium text-green-600";
+        saveStatus.textContent = "✨ Вы авторизованы. Результаты сохраняются в Личном Кабинете!";
+      }
+      renderHistory();
+    } else {
+      authHeaderArea.innerHTML = `
+        <button id="loginBtn" onclick="openModal()" class="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-md text-sm font-medium shadow-soft transition-colors">Login</button>
+      `;
+      navProfileLink.classList.add('hidden');
+      profileSection.classList.add('hidden');
+      if(saveStatus) {
+        saveStatus.className = "text-sm mb-6 font-medium text-amber-600";
+        saveStatus.textContent = "⚠️ Войдите в аккаунт, чтобы зафиксировать результат в истории.";
+      }
+    }
+  }
+
+  const fList = [
+    { icon: '🏗️', title: 'Инженерия', desc: 'Проектирование зданий, мостов, расчет прочности конструкций и надзор.' },
+    { icon: '🎭', title: 'Кино и Театр', desc: 'Сценарное мастерство, режиссура, ведение съемочного процесса.' },
+    { icon: '🎨', title: 'Visual Art', desc: 'Концепт-арт для игр, иллюстрация, академическая живопись.' },
+    { icon: '🎹', title: 'Музыка и Звук', desc: 'Написание треков, саунд-дизайн, сведение и звукорежиссура.' }
+  ];
+  document.getElementById('featuresGrid').innerHTML = fList.map(f => `
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/60">
+      <div class="w-12 h-12 rounded-xl bg-primary/10 text-primary text-2xl flex items-center justify-center mb-5">${f.icon}</div>
+      <h3 class="text-lg font-semibold mb-2">${f.title}</h3>
+      <p class="text-sm text-muted leading-relaxed">${f.desc}</p>
+    </div>
+  `).join('');
+
+  const modal = document.getElementById('loginModal');
+  function openModal() { modal.classList.replace('hidden','flex'); }
+  document.getElementById('closeModal').onclick = () => modal.classList.replace('flex','hidden');
+  
+  const switchAuthBox = document.getElementById('switchAuthBox');
+  switchAuthBox.onclick = (e) => {
+    if(e.target.id === 'switchToRegister') {
+      e.preventDefault();
+      document.getElementById('formAction').value = 'register';
+      document.getElementById('modalTypeTitle').innerHTML = '<h3 class="text-xl font-semibold">Регистрация</h3>';
+      document.getElementById('submitBtn').textContent = 'Создать аккаунт';
+      switchAuthBox.innerHTML = 'Есть аккаунт? <a href="#" id="switchToLogin" class="text-primary font-medium">Войти</a>';
+    } else if(e.target.id === 'switchToLogin') {
+      e.preventDefault();
+      document.getElementById('formAction').value = 'login';
+      document.getElementById('modalTypeTitle').innerHTML = '<h3 class="text-xl font-semibold">Войти</h3>';
+      document.getElementById('submitBtn').textContent = 'Войти';
+      switchAuthBox.innerHTML = 'Нет аккаунта? <a href="#" id="switchToRegister" class="text-primary font-medium">Зарегистрироваться</a>';
+    }
+  };
+
+  document.getElementById('authForm').onsubmit = function(e) {
+    e.preventDefault();
+    const action = document.getElementById('formAction').value;
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+    let dbUsers = JSON.parse(localStorage.getItem('users'));
+
+    if (action === 'register') {
+      if (dbUsers[email]) {
+        showAlert("Этот Email уже зарегистрирован!", "error");
+      } else {
+        dbUsers[email] = password; 
+        localStorage.setItem('users', JSON.stringify(dbUsers));
+        showAlert("Регистрация успешна! Теперь войдите.");
+        document.getElementById('formAction').value = 'login';
+        document.getElementById('modalTypeTitle').innerHTML = '<h3 class="text-xl font-semibold">Войти</h3>';
+        document.getElementById('submitBtn').textContent = 'Войти';
+        switchAuthBox.innerHTML = 'Нет аккаунта? <a href="#" id="switchToRegister" class="text-primary font-medium">Зарегистрироваться</a>';
+      }
+    } else if (action === 'login') {
+      if (dbUsers[email] && dbUsers[email] === password) {
+        currentUser = email;
+        sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+        showAlert("Вы успешно вошли!");
+        modal.classList.replace('flex','hidden');
+        updateAuthUI();
+      } else {
+        showAlert("Неверный Email или пароль!", "error");
+      }
+    }
+    this.reset();
+  };
+
+  function logoutUser() {
+    currentUser = null;
+    sessionStorage.removeItem('currentUser');
+    showAlert("Вы вышли из системы.");
+    updateAuthUI();
+  }
+
+  function renderHistory() {
+    const historyContainer = document.getElementById('historyContainer');
+    const allResults = JSON.parse(localStorage.getItem('results'));
+    const userResults = allResults.filter(r => r.email === currentUser);
+
+    if (userResults.length === 0) {
+      historyContainer.innerHTML = `<p class="text-sm text-muted bg-slate-50 p-4 rounded-xl border border-dashed">Сохраненных результатов нет.</p>`;
+    } else {
+      userResults.sort((a,b) => new Date(b.date) - new Date(a.date));
+      historyContainer.innerHTML = `
+        <div class="space-y-3">
+          ${userResults.map(res => {
+            const d = new Date(res.date);
+            const dateStr = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth()+1).padStart(2, '0')}.${d.getFullYear()} в ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+            return `
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border border-slate-100 bg-slate-50/50 gap-2">
+                <div>
+                  <div class="font-semibold text-slate-900">${res.profession}</div>
+                  <div class="text-xs text-muted">Код вектора: ${res.category.toUpperCase()}</div>
+                </div>
+                <div class="text-xs text-slate-400 font-medium">${dateStr}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+  }
+
+  // Вопросы
+  const testQuestions = [
+    {
+      title: "1. Если бы вам предложили войти в историю, создав что-то грандиозное, что бы это было?",
+      options: [
+        { text: "Полнофункциональная, быстрая международная социальная сеть.", category: "frontend" },
+        { text: "Высокотехнологичный искусственный интеллект, управляющий базами данных.", category: "backend" },
+        { text: "Уникальный мост или небоскреб со сложнейшими инженерными расчетами.", category: "engineering" },
+        { text: "Новый футуристичный жилой квартал с акцентом на ландшафт и архитектуру.", category: "architecture" },
+        { text: "Культовый фильм, который перевернет мировое кинопроизводство.", category: "cinema_theatre" },
+        { text: "Лекарство от опасного хронического заболевания.", category: "medicine" },
+        { text: "Свод законов или финансовая реформа, ликвидирующая экономические кризисы.", category: "law_finance" }
+      ]
+    },
+    {
+      title: "2. Какая обстановка на рабочем месте вдохновляет вас сильнее всего?",
+      options: [
+        { text: "Чистый редактор кода, где сразу виден результат верстки интерфейса.", category: "frontend" },
+        { text: "Проектирование логики серверов, структур данных и оптимизация запросов.", category: "backend" },
+        { text: "Строительная площадка, чертежи несущих конструкций и работа с металлом/бетоном.", category: "engineering" },
+        { text: "Студия с макетами зданий, планами этажей и эскизами фасадов.", category: "architecture" },
+        { text: "Съемочный павильон, актеры, обсуждение раскадровки и сценария.", category: "cinema_theatre" },
+        { text: "Профессиональная звуковая студия, микшерные пульты и музыкальные инструменты.", category: "music_sound" },
+        { text: "Графический планшет, холсты, подбор палитры и текстур.", category: "visual_arts" }
+      ]
+    },
+    {
+      title: "3. Чем вы готовы заниматься часами, забыв о еде и сне?",
+      options: [
+        { text: "Настраивать плавность анимации кнопок, меню и переходов на сайте.", category: "frontend" },
+        { text: "Проверять расчеты нагрузок фундамента, балок и перекрытий здания.", category: "engineering" },
+        { text: "Создавать концепты планировки городских парков и фасадов домов.", category: "architecture" },
+        { text: "Писать сценарии, диалоги персонажей или монтировать видеоряд.", category: "cinema_theatre" },
+        { text: "Подбирать аккорды, синтезировать новые звуки или сводить аудиодорожки.", category: "music_sound" },
+        { text: "Рисовать персонажей, окружение, иллюстрации или концепт-арт.", category: "visual_arts" },
+        { text: "Управлять процессами, распределять задачи между людьми в команде.", category: "management" }
+      ]
+    },
+    {
+      title: "4. С какими материалами или данными вам комфортнее всего иметь дело?",
+      options: [
+        { text: "Компоненты веб-страниц, теги, стили и адаптивные сетки.", category: "frontend" },
+        { text: "Логи серверов, программные API, шифрование данных.", category: "backend" },
+        { text: "Строительные материалы, СНиПы, технические регламенты и сопромат.", category: "engineering" },
+        { text: "Пространственные объемы, текстуры камня/дерева, планы инсоляции.", category: "architecture" },
+        { text: "Аудиоволны, частоты, ритмы, тембры и акустические эффекты.", category: "music_sound" },
+        { text: "Краски, цифровые кисти, пропорции анатомии, свет и тень.", category: "visual_arts" },
+        { text: "Медицинские карты, анализы, биологические ткани и симптомы.", category: "medicine" }
+      ]
+    },
+    {
+      title: "5. В какой роли вы видите себя на глобальном проекте по освоению Марса?",
+      options: [
+        { text: "Разработчик интерфейсов систем жизнеобеспечения для космонавтов.", category: "frontend" },
+        { text: "Главный инженер по строительству защитных куполов и шахт на планете.", category: "engineering" },
+        { text: "Архитектор марсианского города, планирующий эргономику жилых зон.", category: "architecture" },
+        { text: "Главный режиссер-документалист, фиксирующий историю колонизации.", category: "cinema_theatre" },
+        { text: "Композитор и звукорежиссер, создающий звуковой ландшафт колонии.", category: "music_sound" },
+        { text: "Художник, создающий визуальный стиль, эмблемы и дизайн одежды.", category: "visual_arts" },
+        { text: "Врач экипажа, контролирующий физическое здоровье людей в космосе.", category: "medicine" }
+      ]
+    },
+    {
+      title: "6. Какой предмет в учебных заведениях казался вам наиболее важным или понятным?",
+      options: [
+        { text: "Черчение, геометрия и начертательная геометрия.", category: "architecture" },
+        { text: "Физика (особенно механика, статика) и прикладная математика.", category: "engineering" },
+        { text: "Литература, театральное искусство, мировая культура.", category: "cinema_theatre" },
+        { text: "Музыка, сольфеджио, физика звука.", category: "music_sound" },
+        { text: "Изобразительное искусство, история искусств, дизайн.", category: "visual_arts" },
+        { text: "Биология, анатомия и химия.", category: "medicine" },
+        { text: "Экономика, обществознание, правоведение.", category: "law_finance" }
+      ]
+    },
+    {
+      title: "7. Какая профессиональная проблема вызвала бы у вас наибольший азарт?",
+      options: [
+        { text: "Сайт некорректно отображается на экранах новых моделей смартфонов.", category: "frontend" },
+        { text: "В расчетах прочности конструкции моста обнаружена критическая погрешность.", category: "engineering" },
+        { text: "Здание не вписывается в исторический контекст и ландшафт города.", category: "architecture" },
+        { text: "Финалу фильма не хватает драматизма, нужно полностью переписать сцену.", category: "cinema_theatre" },
+        { text: "Инструменты в треке звучат грязно, каша на низких частотах.", category: "music_sound" },
+        { text: "Заказчик просит нарисовать персонажа, но не может объяснить его характер.", category: "visual_arts" },
+        { text: "У компании серьезный налоговый или юридический спор с госорганами.", category: "law_finance" }
+      ]
+    },
+    {
+      title: "8. Что для вас идеальный результат долгой, упорной работы?",
+      options: [
+        { text: "Красивое, быстрое веб-приложение, которым пользуются миллионы.", category: "design" },
+        { text: "Построенный промышленный завод или сложнейшая развязка дорог, стоящая веками.", category: "engineering" },
+        { text: "Построенное по вашему проекту эстетичное здание, ставшее украшением города.", category: "architecture" },
+        { text: "Зал кинотеатра, замерший в восторге на финальных титрах вашего фильма.", category: "cinema_theatre" },
+        { text: "Музыкальный альбом или саундтрек, вызывающий мурашки у слушателей.", category: "music_sound" },
+        { text: "Завершенная картина или готовый арт-пак для компьютерной игры.", category: "visual_arts" },
+        { text: "Спасенная человеческая жизнь или успешная сложная операция.", category: "medicine" }
+      ]
+    },
+    {
+      title: "9. Какой инструмент вы мечтаете освоить на уровне абсолютного мастера?",
+      options: [
+        { text: "Сложные среды разработки и серверные языки (Golang, Python, Rust).", category: "backend" },
+        { text: "Программы инженерных расчетов и моделирования (AutoCAD, Revit, Лира-САПР).", category: "engineering" },
+        { text: "Софт для трехмерного архитектурного проектирования (ArchiCAD, 3ds Max, Rhino).", category: "architecture" },
+        { text: "Профессиональные программы видеомонтажа и цветокоррекции (DaVinci Resolve).", category: "cinema_theatre" },
+        { text: "Цифровые аудио-станции (DAW: Ableton Live, Logic Pro, Pro Tools).", category: "music_sound" },
+        { text: "Графические пакеты цифровой живописи (Photoshop, Procreate, Blender).", category: "visual_arts" },
+        { text: "Аналитические инструменты управления проектами и бизнес-моделей.", category: "management" }
+      ]
+    },
+    {
+      title: "10. Представьте, что вы пишете статью. О чем она будет?",
+      options: [
+        { text: "Тренды UX/UI дизайна современных мобильных приложений.", category: "design" },
+        { text: "Инновации в материалах: как строить здания будущего из прочного композита.", category: "engineering" },
+        { text: "Урбанистика: как спроектировать город без пробок и серых спальных районов.", category: "architecture" },
+        { text: "Анатомия саспенса: как режиссеры заставляют зрителя сопереживать.", category: "cinema_theatre" },
+        { text: "Как устроен психоакустический анализ и создание звуков для метавселенных.", category: "music_sound" },
+        { text: "Эволюция концепт-арта: от наброска карандашом до генерации идей.", category: "visual_arts" },
+        { text: "Как новые законы регулируют международный бизнес и инвестиции.", category: "law_finance" }
+      ]
+    },
+    {
+      title: "11. Какая новость в СМИ вызовет у вас наибольший интерес?",
+      options: [
+        { text: "Вышел новый革命ционный фреймворк для разработки интерфейсов.", category: "frontend" },
+        { text: "Завершено строительство глубоководного тоннеля между материками.", category: "engineering" },
+        { text: "Архитектурное бюро получило премию за самый экологичный небоскреб.", category: "architecture" },
+        { text: "Названы победители Каннского кинофестиваля за лучшую режиссуру.", category: "cinema_theatre" },
+        { text: "Музыкальный трек, созданный независимым автором, побил рекорды стриминга.", category: "music_sound" },
+        { text: "В музее открылась выставка цифровых художников игровой индустрии.", category: "visual_arts" },
+        { text: "Ученые успешно протестировали технологию выращивания органов.", category: "medicine" }
+      ]
+    },
+    {
+      title: "12. Что вас раздражает на работе сильнее всего?",
+      options: [
+        { text: "Когда код написан грязно и сервер постоянно «падает».", category: "backend" },
+        { text: "Нарушение техники безопасности на объекте и халатность рабочих.", category: "engineering" },
+        { text: "Однотипная, безликая застройка улиц коробками без идеи.", category: "architecture" },
+        { text: "Шаблонные сценарии и скучная актерская игра без глубины.", category: "cinema_theatre" },
+        { text: "Плохое сведение звука, из-за которого болят уши.", category: "music_sound" },
+        { text: "Плагиат и полное отсутствие оригинальности в рисунках.", category: "visual_arts" },
+        { text: "Хаос в менеджменте, когда никто не отвечает за дедлайны.", category: "management" }
+      ]
+    },
+    {
+      title: "13. Какую суперспособность вы бы выбрали для работы?",
+      options: [
+        { text: "Видеть структуру кода сайта прямо через экран браузера.", category: "frontend" },
+        { text: "Видеть скрытые дефекты внутри бетона, опор и фундаментов.", category: "engineering" },
+        { text: "Мгновенно масштабировать чертеж здания в идеальных пропорциях.", category: "architecture" },
+        { text: "Читать мысли людей, чтобы передавать их эмоции на экране.", category: "cinema_theatre" },
+        { text: "Слышать абсолютно все частоты и дефекты звука.", category: "music_sound" },
+        { text: "Идеально переносить воображаемый образ из головы на холст.", category: "visual_arts" },
+        { text: "Безошибочно определять диагноз больного по первому взгляду.", category: "medicine" }
+      ]
+    },
+    {
+      title: "14. Какое культурное пространство вам ближе всего?",
+      options: [
+        { text: "Технологический коворкинг ИТ-специалистов.", category: "backend" },
+        { text: "Инженерно-конструкторское бюро или промышленная выставка.", category: "engineering" },
+        { text: "Старинные улочки европейских городов с уникальной лепниной.", category: "architecture" },
+        { text: "Театральные подмостки, съемочные площадки, кинозалы.", category: "cinema_theatre" },
+        { text: "Концертные залы, филармонии или андеграундные студии звукозаписи.", category: "music_sound" },
+        { text: "Галереи современного искусства, выставки комиксов и концепт-артов.", category: "visual_arts" },
+        { text: "Маркетинговые и креативные агентства, создающие бренды.", category: "marketing_pr" }
+      ]
+    },
+    {
+      title: "15. Куда бы вы отправились на стажировку на полгода?",
+      options: [
+        { text: "В дизайн-студию Apple для проектирования логики интерфейсов.", category: "design" },
+        { text: "В международную строительную корпорацию, возводящую мега-сооружения.", category: "engineering" },
+        { text: "В урбанистическое бюро, меняющее облик мегаполисов.", category: "architecture" },
+        { text: "В Голливуд на съемочную площадку к известному режиссеру.", category: "cinema_theatre" },
+        { text: "На студию звукозаписи, где пишутся саундтреки к мировым блокбастерам.", category: "music_sound" },
+        { text: "В игровую студию уровня Sony / Rockstar Games на позицию 2D/3D художника.", category: "visual_arts" },
+        { text: "В крупный инвестиционный банк или престижную адвокатскую контору.", category: "law_finance" }
+      ]
+    },
+    {
+      title: "16. Вы организуете крупный фестиваль. За какую часть работы вы возьметесь?",
+      options: [
+        { text: "За разработку и верстку официального интерактивного сайта фестиваля.", category: "frontend" },
+        { text: "Организация безопасности, монтаж сцены, расчет устойчивости трибун.", category: "engineering" },
+        { text: "Проектирование зонирования территории, плана размещения арт-объектов.", category: "architecture" },
+        { text: "Написание общего сценария шоу, режиссура открытия и закрытия.", category: "cinema_theatre" },
+        { text: "Настройка акустики, подбор музыкантов и контроль качества звука.", category: "music_sound" },
+        { text: "Разработка визуального стиля, афиш, декораций и мерча фестиваля.", category: "visual_arts" },
+        { text: "Привлечение спонсоров, реклама в медиа и пиар кампании.", category: "marketing_pr" }
+      ]
+    },
+    {
+      title: "17. Что вас больше всего восхищает в творениях человечества?",
+      options: [
+        { text: "Сложные серверные экосистемы, работающие без единого сбоя.", category: "backend" },
+        { text: "Огромные плотины, гидроэлектростанции и километровые подвесные мосты.", category: "engineering" },
+        { text: "Величественные готические соборы и футуристичные стеклянные небоскребы.", category: "architecture" },
+        { text: "Глубокие драматические фильмы, меняющие мировоззрение поколений.", category: "cinema_theatre" },
+        { text: "Симфонии великих композиторов или бессмертные рок-альбомы.", category: "music_sound" },
+        { text: "Шедевры живописи и детализированная цифровая графика.", category: "visual_arts" },
+        { text: "Точность медицинских технологий: микрохирургия глаза, протезирование.", category: "medicine" }
+      ]
+    },
+    {
+      title: "18. Из-за чего вы чаще всего спорите с друзьями?",
+      options: [
+        { text: "Из-за удобства интерфейсов сайтов или мобильных приложений.", category: "design" },
+        { text: "Из-за надежности строительных конструкций и качества дорог.", category: "engineering" },
+        { text: "Из-за внешнего вида зданий в вашем городе и неграмотной застройки.", category: "architecture" },
+        { text: "Из-за скрытых смыслов, сюжета и режиссерских приемов в просмотренном кино.", category: "cinema_theatre" },
+        { text: "Из-за качества сведения музыки, вокала и музыкальных стилей.", category: "music_sound" },
+        { text: "Из-за стиля рисования, анатомии персонажей или композиции в артах.", category: "visual_arts" },
+        { text: "Из-за политики, законов, налогов и устройства государства.", category: "law_finance" }
+      ]
+    },
+    {
+      title: "19. Какой идеальный подарок на праздник вы бы выбрали?",
+      options: [
+        { text: "Курс по продвинутой веб-разработке и анимациям приложений.", category: "frontend" },
+        { text: "Профессиональный лазерный дальномер, инструменты или мощный калькулятор формул.", category: "engineering" },
+        { text: "Графический планшет-монитор высокого разрешения для эскизов.", category: "visual_arts" },
+        { text: "Качественные студийные мониторы (наушники) для работы со звуком.", category: "music_sound" },
+        { text: "Экшн-камера с полным набором стабилизаторов для съемки видео.", category: "cinema_theatre" },
+        { text: "Книга по современной урбанистике и архитектурным ордерам.", category: "architecture" },
+        { text: "Курс по стратегическому планированию, Scrum и лидерству.", category: "management" }
+      ]
+    },
+    {
+      title: "20. Закончите фразу: «Мир стал бы намного лучше, если бы в нем было больше...»",
+      options: [
+        { text: "Удобных и функциональных онлайн-сервисов для облегчения жизни.", category: "design" },
+        { text: "Надежных, безопасных дорог, мостов и качественных фабрик.", category: "engineering" },
+        { text: "Красивых зданий, парков и продуманных для человека городов.", category: "architecture" },
+        { text: "Честных, искренних фильмов, заставляющих задуматься о вечном.", category: "cinema_theatre" },
+        { text: "Прекрасной, качественной музыки и чистого звука вокруг нас.", category: "music_sound" },
+        { text: "Ярких красок, красивых картин и визуальной гармонии.", category: "visual_arts" },
+        { text: "Прогрессивных врачей, способных победить любую болезнь.", category: "medicine" }
+      ]
+    }
+  ];
+
+  let currentQuestionIndex = 0;
+  let userScores = { 
+    frontend: 0, backend: 0, design: 0, management: 0, 
+    medicine: 0, law_finance: 0, engineering: 0, architecture: 0, 
+    cinema_theatre: 0, music_sound: 0, visual_arts: 0, marketing_pr: 0 
+  };
+
+  document.getElementById('startTestBtn').onclick = function() {
+    this.textContent = 'Тест запущен ✓';
+    document.getElementById('testStatus').classList.remove('hidden');
+    document.getElementById('testStartPlaceholder').classList.add('hidden');
+    document.getElementById('testContainer').classList.remove('hidden');
+    document.getElementById('resultScreen').classList.add('hidden');
+    document.getElementById('test').scrollIntoView({ behavior: 'smooth' });
+    currentQuestionIndex = 0;
+    for (let key in userScores) userScores[key] = 0;
+    renderQuestion();
+  };
+
+  function renderQuestion() {
+    const q = testQuestions[currentQuestionIndex];
+    const questionBox = document.getElementById('questionBox');
+    const progressPercent = Math.round((currentQuestionIndex / testQuestions.length) * 100);
+    
+    document.getElementById('progressBar').style.width = `${progressPercent}%`;
+    document.getElementById('progressText').textContent = `Вопрос ${currentQuestionIndex + 1} из ${testQuestions.length}`;
+    document.getElementById('progressPercent').textContent = `${progressPercent}%`;
+
+    questionBox.innerHTML = `
+      <h4 class="text-xl font-semibold mb-6 text-slate-800">${q.title}</h4>
+      <div class="grid gap-3">
+        ${q.options.map(option => `
+          <button onclick="selectAnswer('${option.category}')" class="w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-primary hover:bg-slate-50/50 transition-all transform hover:-translate-y-0.5 text-sm text-slate-700 font-medium">
+            ${option.text}
+          </button>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  window.selectAnswer = function(category) {
+    userScores[category]++;
+    currentQuestionIndex++;
+    if (currentQuestionIndex < testQuestions.length) {
+      renderQuestion();
+    } else {
+      showFinalResult();
+    }
+  };
+
+  function showFinalResult() {
+    document.getElementById('progressBar').style.width = '100%';
+    document.getElementById('progressPercent').textContent = '100%';
+    document.getElementById('testContainer').classList.add('hidden');
+    document.getElementById('resultScreen').classList.remove('hidden');
+
+    const finalCategory = Object.keys(userScores).reduce((a, b) => userScores[a] > userScores[b] ? a : b);
+
+    const resultsMap = {
+      frontend: { title: "Frontend-разработчик (IT)", desc: "Вы любите видеть плоды своей работы сразу. Ваше призвание — создание интерфейсов, сайтов и интерактивных веб-приложений." },
+      backend: { title: "Backend-разработчик / Data Scientist (IT)", desc: "Вы прирожденный аналитик. Вам интересны сложные алгоритмы, базы данных, безопасность серверов и искусственный интеллект." },
+      design: { title: "UI/UX & Продуктовый дизайнер (Digital)", desc: "Вы создаете удобство. На стыке психологии пользователей и визуальной эстетики вы проектируете интерфейсы мобильных приложений." },
+      management: { title: "Project / Product Manager (Управление)", desc: "Вы лидер и стратег. Умеете координировать команды, ставить дедлайны, распределять бюджеты и доводить проекты до финала." },
+      medicine: { title: "Врач / Научный исследователь / Биоинженер", desc: "Ваш путь — естественные науки. Вы стремитесь спасать жизни, проводить диагностику, изучать биологические системы и новые лекарства." },
+      law_finance: { title: "Юрист / Финансовый аналитик / Аудитор", desc: "Строгий рационализм. Вы великолепно работаете со структурами законов, контрактами, инвестиционными рисками и аудитом бюджетов." },
+      engineering: { title: "Инженер-строитель / Проектировщик (Инженерия)", desc: "Вы созидатель материального мира. Расчет нагрузок металлоконструкций, проектирование фундаментов, мостов и надзор за строительством — ваша стихия." },
+      architecture: { title: "Архитектор / Урбанист", desc: "Вы объединяете искусство и инженерию. Вы способны создавать проекты эстетичных зданий, планировать городские пространства и ландшафты." },
+      cinema_theatre: { title: "Режиссер / Сценарист / Кинопродюсер", desc: "Вы управляете эмоциями и смыслами через драматургию. Ваше призвание — написание сценариев, съемки видео, монтаж и постановка сцен." },
+      music_sound: { title: "Композитор / Саунд-дизайнер / Звукорежиссер", desc: "Мир звуковых волн. Вы создаете атмосферу через музыку, занимаетесь сведением аудиодорожек, записью инструментов и звуковыми эффектами." },
+      visual_arts: { title: "Художник / Иллюстратор / Концепт-артист", desc: "Чистое визуальное творчество. Создание персонажей для игровой индустрии, книжная иллюстрация, цифровая живопись или классический рисунок." },
+      marketing_pr: { title: "Маркетолог / PR-специалист", desc: "Специалист по продвижению брендов, рекламе в соцсетях, анализу воронки продаж и работе с общественным мнением." }
+    };
+
+    const chosenTitle = resultsMap[finalCategory].title;
+    document.getElementById('resultCategory').textContent = chosenTitle;
+    document.getElementById('resultDescription').textContent = resultsMap[finalCategory].desc;
+    document.getElementById('test').scrollIntoView({ behavior: 'smooth' });
+
+    if (currentUser) {
+      let allResults = JSON.parse(localStorage.getItem('results'));
+      allResults.push({
+        email: currentUser,
+        category: finalCategory,
+        profession: chosenTitle,
+        date: new Date().toISOString()
+      });
+      localStorage.setItem('results', JSON.stringify(allResults));
+      const saveStatus = document.getElementById('saveStatus');
+      saveStatus.className = "text-sm mb-6 font-medium text-green-600";
+      saveStatus.textContent = "✨ Результат успешно зафиксирован в Личном Кабинете!";
+      renderHistory();
+    }
+  }
+
+  function restartTest() {
+    document.getElementById('resultScreen').classList.add('hidden');
+    document.getElementById('startTestBtn').click();
+  }
+
+  updateAuthUI();
+</script>
+</body>
+</html>
